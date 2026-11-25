@@ -60,9 +60,10 @@ export class AppComponent implements OnInit
         this.authService.checkAuth$().subscribe();
     }
 
-    openMobileMenu()
+    openMobileMenu(event: Event)
     {
-        setTimeout(() => this.isMenuOpen = true, 50);
+        event.stopPropagation();
+        this.isMenuOpen = true;
     }
 
     @HostListener('window:click', ['$event'])
