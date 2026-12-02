@@ -12,6 +12,7 @@ export class Forms {
   private CruFields: any = {
     id: new FormControl(null, []),
     name: new FormControl('', [Validators.required, Validators.minLength(5)]),
+    storyPointConfigId: new FormControl(null, [Validators.required]),
     ticketNames: new FormArray([]),
   };
 
@@ -30,6 +31,7 @@ export class Forms {
       {
         id: this.CruFields.id,
         name: this.CruFields.name,
+        storyPointConfigId: this.CruFields.storyPointConfigId,
         ticketNames: this.CruFields.ticketNames,
       }
     );

@@ -15,6 +15,8 @@ import {SocketDestination}     from "../../commons/enums/socket-destination";
 import {IStartResponse}        from "../interfaces/i-start-response";
 import {RouterNavigateService} from "../service/router-navigate-service";
 import {ISubscriptionListener} from "../interfaces/i-subscription-listener";
+import {IConfigListResponse}   from "../interfaces/i-config-list-response";
+import {IStoryPointConfig}     from "../interfaces/i-story-point-config";
 import {CommonModule}          from "@angular/common";
 import {LoggingService}        from "../../../services/logging.service";
 import {LoggingGroup}          from "../../../services/enums/logging-group";
@@ -34,6 +36,8 @@ export class CreateActionComponent implements OnDestroy, OnInit
     protected form: FormGroup;
     private log = new LoggingService().setGroups(LoggingGroup.POKER)
     private createPokerListener: ISubscriptionListener<IStartResponse>;
+    private configListListener: ISubscriptionListener<IConfigListResponse>;
+    protected storyPointConfigs: IStoryPointConfig[] = [];
     private hasSubmit = false;
 
     public constructor(
@@ -51,6 +55,14 @@ export class CreateActionComponent implements OnDestroy, OnInit
           (body) =>
             this.routerNavigateService.navigateToPoker(body.data.poker.publicId)
         );
+
+        this.configListListener = this.rxStompService
+          .getSubscription<IConfigListResponse>('/user/queue/reply', SocketDestination.RECEIVE_POKER_CONFIG_LIST);
+        this.configListListener.$subscription = this.configListListener.observable.subscribe(
+          (body) => this.storyPointConfigs = body.data.configs
+        );
+
+        this.rxStompService.publish(SocketDestination.SEND_POKER_CONFIG_LIST, {});
     }
 
     ngOnInit(): void
@@ -63,6 +75,7 @@ export class CreateActionComponent implements OnDestroy, OnInit
     ngOnDestroy(): void
     {
         this.rxStompService.unsubscribe(this.createPokerListener);
+        this.rxStompService.unsubscribe(this.configListListener);
     }
 
     get ticketNames(): FormArray
@@ -101,7 +114,7 @@ export class CreateActionComponent implements OnDestroy, OnInit
               {
                   sprintTitle:      this.forms.getField("name").getRawValue(),
                   ticketNames:      this.form.getRawValue().ticketNames.flatMap(tn => tn.name),
-                  storyPointConfig: 1,
+                  storyPointConfig: this.form.getRawValue().storyPointConfigId,
               }
             );
         }
