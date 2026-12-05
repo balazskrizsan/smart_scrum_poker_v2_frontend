@@ -21,6 +21,15 @@ import {LoggingService}        from "../../../services/logging.service";
 import {LoggingGroup}          from "../../../services/enums/logging-group";
 import {Subject}               from 'rxjs';
 import {takeUntil}             from 'rxjs/operators';
+import {ActivatedRoute}        from "@angular/router";
+import {ISubscriptionListener} from "../interfaces/i-subscription-listener";
+import {IConfigGetResponse}    from "../interfaces/i-config-get-response";
+import {
+    IDimensionConfig,
+    IPointsMapping,
+    ISizeConfig,
+    IStoryPointConfig
+}                              from "../interfaces/i-story-point-config";
 
 @Component(
   {
@@ -42,16 +51,39 @@ export class ConfigActionComponent implements OnDestroy, OnInit
     public showPointsPreview = false;
     private readonly MAX_PREVIEW_ROWS = 50;
     private readonly MAX_ROWS_PER_POINTS = 3;
+    protected isEditMode = false;
+    private configId: number | null = null;
+    private configGetListener: ISubscriptionListener<IConfigGetResponse>;
 
     public constructor(
       protected forms: Forms,
       private rxStompService: RxStompService,
       private routerNavigateService: RouterNavigateService,
       private titleService: Title,
-      private cdr: ChangeDetectorRef
+      private cdr: ChangeDetectorRef,
+      private activatedRoute: ActivatedRoute
     )
     {
         this.form = this.forms.createConfigForm();
+
+        this.configGetListener = this.rxStompService
+          .getSubscription<IConfigGetResponse>('/user/queue/reply', SocketDestination.RECEIVE_POKER_CONFIG_GET);
+        this.configGetListener.$subscription = this.configGetListener.observable.subscribe(
+          (body) =>
+          {
+              this.populateForm(body.data.config);
+              this.cdr.detectChanges();
+          }
+        );
+
+        const configIdParam = this.activatedRoute.snapshot.paramMap.get('configId');
+        if (configIdParam)
+        {
+            this.isEditMode = true;
+            this.configId = Number(configIdParam);
+            this.pageTitle = 'Edit Poker Config - Smart Scrum Poker';
+            this.rxStompService.publish(SocketDestination.SEND_POKER_CONFIG_GET, {configId: this.configId});
+        }
     }
 
     ngOnInit(): void
@@ -69,6 +101,52 @@ export class ConfigActionComponent implements OnDestroy, OnInit
     {
         this.destroy$.next();
         this.destroy$.complete();
+        this.rxStompService.unsubscribe(this.configGetListener);
+    }
+
+    private populateForm(config: IStoryPointConfig): void
+    {
+        const sizes = JSON.parse(config.sizesConfig) as ISizeConfig[];
+        const dimensions = JSON.parse(config.dimensionsConfig) as IDimensionConfig[];
+        const mappings = JSON.parse(config.pointsMapping) as IPointsMapping[];
+
+        this.form.get('name').setValue(config.name);
+
+        this.sizesConfig.clear();
+        for (const size of sizes)
+        {
+            const group = this.forms.newSizeConfig();
+            group.get('name').setValue(size.name);
+            this.sizesConfig.push(group);
+        }
+
+        this.dimensionsConfig.clear();
+        for (const dimension of dimensions)
+        {
+            const group = this.forms.newDimensionConfig(sizes);
+            group.get('name').setValue(dimension.name);
+            const sizeValues = group.get('sizeValues') as FormArray;
+            for (let i = 0; i < sizeValues.length; i++)
+            {
+                const sizeValueGroup = sizeValues.at(i) as FormGroup;
+                const match = dimension.sizeValues.find(sv => sv.name === sizeValueGroup.get('name').value);
+                if (match)
+                {
+                    sizeValueGroup.get('value').setValue(match.value);
+                }
+            }
+            this.dimensionsConfig.push(group);
+        }
+
+        this.pointsMapping.clear();
+        for (const mapping of mappings)
+        {
+            const group = this.forms.newPointsMapping();
+            group.get('totalRangeMin').setValue(mapping.totalRange[0]);
+            group.get('totalRangeMax').setValue(mapping.totalRange[1]);
+            group.get('points').setValue(mapping.points);
+            this.pointsMapping.push(group);
+        }
     }
 
     get sizesConfig(): FormArray
@@ -332,6 +410,13 @@ export class ConfigActionComponent implements OnDestroy, OnInit
         this.hasSubmit = true;
         if (this.form.valid)
         {
+            if (this.isEditMode)
+            {
+                // @todo: wire update endpoint when it is implemented on the backend
+                this.log.info("Config update endpoint is not implemented yet, skipping publish");
+                return;
+            }
+
             this.log.info("Create poker config", this.form.getRawValue());
 
             const formValue = this.form.getRawValue();

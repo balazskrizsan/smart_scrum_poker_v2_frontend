@@ -14,6 +14,8 @@ import {IConfigDeleteResponse} from "../interfaces/i-config-delete-response";
 import {IStoryPointConfig}     from "../interfaces/i-story-point-config";
 import {LoggingService}        from "../../../services/logging.service";
 import {LoggingGroup}          from "../../../services/enums/logging-group";
+import {UrlService}            from "../../commons/services/url-service";
+import {Router}                from "@angular/router";
 
 @Component(
   {
@@ -34,7 +36,8 @@ export class MyConfigsActionComponent implements OnDestroy, OnInit
     public constructor(
       private rxStompService: RxStompService,
       private titleService: Title,
-      private cdr: ChangeDetectorRef
+      private cdr: ChangeDetectorRef,
+      private router: Router
     )
     {
         this.configListListener = this.rxStompService
@@ -71,10 +74,9 @@ export class MyConfigsActionComponent implements OnDestroy, OnInit
         this.rxStompService.unsubscribe(this.configDeleteListener);
     }
 
-    // @todo: implement edit page
     protected onEdit(config: IStoryPointConfig): void
     {
-        this.log.info("Edit config (not implemented yet)", config);
+        this.router.navigate([UrlService.getPokerConfigEdit(config.id)]);
     }
 
     protected onDelete(config: IStoryPointConfig): void

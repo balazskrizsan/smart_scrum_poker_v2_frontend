@@ -2,9 +2,10 @@ export interface IStoryPointConfig
 {
     id: number;
     name: string;
-    sizesConfig: Array<ISizeConfig>;
-    dimensionsConfig: Array<IDimensionConfig>;
-    pointsMapping: Array<IPointsMapping>;
+    // JSON-encoded strings, parse with JSON.parse() into ISizeConfig[] / IDimensionConfig[] / IPointsMapping[]
+    sizesConfig: string;
+    dimensionsConfig: string;
+    pointsMapping: string;
     createdAt: string;
     createdBy: string;
 }
