@@ -57,6 +57,13 @@ export const routes: Routes = [
                 loadComponent: () => import('./modules/poker/controllers/config-action.component')
                   .then(m => m.ConfigActionComponent),
                 canDeactivate: [SocketSubscriptionCleanGuard],
+            },
+            {
+                path:          'my-configs',
+                canActivate: [AuthGuard],
+                loadComponent: () => import('./modules/poker/controllers/my-configs-action.component')
+                  .then(m => m.MyConfigsActionComponent),
+                canDeactivate: [SocketSubscriptionCleanGuard],
             }
         ]
     },

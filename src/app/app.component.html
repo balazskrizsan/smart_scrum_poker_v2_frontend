@@ -54,6 +54,7 @@
                   tabindex='1'
               >Profile ({{ userNickname$ | async }})</a>
               <div class="dropdown-menu">
+                <a [routerLink]="urlService.getPokerMyConfigs()" class="nav-link" style="cursor: pointer;">My poker configs</a>
                 <a (click)="logout()" class="nav-link" style="cursor: pointer;">Logout</a>
               </div>
             </li>
