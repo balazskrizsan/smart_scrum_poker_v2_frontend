@@ -1,0 +1,72 @@
+import {
+    Component,
+    OnDestroy,
+    OnInit
+}                              from '@angular/core';
+import {ChangeDetectorRef}     from '@angular/core';
+import {Title}                 from "@angular/platform-browser";
+import {CommonModule}          from "@angular/common";
+import {RxStompService}        from "../../commons/services/rx-stomp-service";
+import {SocketDestination}     from "../../commons/enums/socket-destination";
+import {ISubscriptionListener} from "../interfaces/i-subscription-listener";
+import {IConfigListResponse}   from "../interfaces/i-config-list-response";
+import {IStoryPointConfig}     from "../interfaces/i-story-point-config";
+import {LoggingService}        from "../../../services/logging.service";
+import {LoggingGroup}          from "../../../services/enums/logging-group";
+
+@Component(
+  {
+      templateUrl: '../views/my-configs.html',
+      standalone:  true,
+      imports:     [CommonModule],
+      styleUrls:   [],
+  }
+)
+export class MyConfigsActionComponent implements OnDestroy, OnInit
+{
+    public pageTitle = 'My Poker Configs - Smart Scrum Poker';
+    protected configs: IStoryPointConfig[] = [];
+    private log = new LoggingService().setGroups(LoggingGroup.POKER);
+    private configListListener: ISubscriptionListener<IConfigListResponse>;
+
+    public constructor(
+      private rxStompService: RxStompService,
+      private titleService: Title,
+      private cdr: ChangeDetectorRef
+    )
+    {
+        this.configListListener = this.rxStompService
+          .getSubscription<IConfigListResponse>('/user/queue/reply', SocketDestination.RECEIVE_POKER_CONFIG_LIST);
+        this.configListListener.$subscription = this.configListListener.observable.subscribe(
+          (body) =>
+          {
+              this.configs = body.data.configs;
+              this.cdr.detectChanges();
+          }
+        );
+
+        this.rxStompService.publish(SocketDestination.SEND_POKER_CONFIG_LIST, {});
+    }
+
+    ngOnInit(): void
+    {
+        this.titleService.setTitle(this.pageTitle);
+    }
+
+    ngOnDestroy(): void
+    {
+        this.rxStompService.unsubscribe(this.configListListener);
+    }
+
+    // @todo: implement edit page
+    protected onEdit(config: IStoryPointConfig): void
+    {
+        this.log.info("Edit config (not implemented yet)", config);
+    }
+
+    // @todo: implement delete page
+    protected onDelete(config: IStoryPointConfig): void
+    {
+        this.log.info("Delete config (not implemented yet)", config);
+    }
+}

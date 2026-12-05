@@ -1,0 +1,56 @@
+<div class="container">
+  <div class="row">
+
+    <div class="col col-xl-9 order-xl-2 col-lg-9 order-lg-2 col-md-12 order-md-1 col-sm-12 col-12">
+      <div class="ui-block">
+        <div class="ui-block-title">
+          <h3 class="title">My poker configs</h3>
+        </div>
+        <div class="ui-block-content">
+          <table class="forums-table">
+
+            <thead>
+              <tr>
+                <th class="forum">Config</th>
+                <th class="topics">Created date</th>
+                <th class="topics">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (config of configs; track config.id) {
+              <tr>
+                <td class="forum">
+                  <div class="forum-item">
+                    <div class="content">
+                      <span class="h6 title">{{config.name}}</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="freshness">
+                  <div class="author-freshness">
+                    <p class="text">{{config.createdAt}}</p>
+                  </div>
+                </td>
+                <td class="freshness">
+                  <button
+                      (click)="onEdit(config)"
+                      class="btn btn-primary"
+                      type="button"
+                  >Edit</button>
+                  <button
+                      (click)="onDelete(config)"
+                      class="btn btn-danger"
+                      type="button"
+                  >Delete</button>
+                </td>
+              </tr>
+              }
+            </tbody>
+
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
