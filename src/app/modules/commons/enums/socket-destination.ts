@@ -44,4 +44,7 @@ export enum SocketDestination
 
     SEND_POKER_CONFIG_LIST = '/app/poker/config/list',
     RECEIVE_POKER_CONFIG_LIST = '/app/poker/config/list',
+
+    SEND_POKER_CONFIG_DELETE = '/app/poker/config/delete',
+    RECEIVE_POKER_CONFIG_DELETE = '/app/poker/config/delete',
 }
