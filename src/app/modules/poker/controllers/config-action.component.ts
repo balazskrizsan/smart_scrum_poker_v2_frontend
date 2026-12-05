@@ -307,6 +307,26 @@ export class ConfigActionComponent implements OnDestroy, OnInit
         return field.invalid && (field.touched || this.hasSubmit);
     }
 
+    public hasAllConfigsRequiredError(): boolean
+    {
+        return this.form.hasError('allConfigsRequired') && (this.form.touched || this.hasSubmit);
+    }
+
+    public missingConfigSections(): string[]
+    {
+        const missing: string[] = [];
+        if (this.sizesConfig.length === 0) {
+            missing.push('Sizes Config');
+        }
+        if (this.dimensionsConfig.length === 0) {
+            missing.push('Dimensions Config');
+        }
+        if (this.pointsMapping.length === 0) {
+            missing.push('Points Mapping');
+        }
+        return missing;
+    }
+
     onSubmit()
     {
         this.hasSubmit = true;

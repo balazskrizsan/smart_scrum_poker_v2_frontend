@@ -26,6 +26,13 @@
                   >
                 </div>
 
+                @if (hasAllConfigsRequiredError()) {
+                  <div class="alert alert-danger">
+                    Each of Sizes Config, Dimensions Config, and Points Mapping must contain at least one entry.
+                    Missing: {{ missingConfigSections().join(', ') }}.
+                  </div>
+                }
+
                 <!-- Sizes Config -->
                 <h4>Sizes Config</h4>
                 <div class="row">
@@ -308,6 +315,36 @@
               </div>
             </div>
           </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col col-xl-3 order-xl-3 col-lg-3 order-lg-3 col-md-12 order-md-2 col-sm-12 col-12">
+      <div class="ui-block">
+        <div class="ui-block-title">
+          <h3 class="title">How it works</h3>
+        </div>
+        <div class="ui-block-content">
+          <ol>
+            <li>
+              <strong>Name your configuration</strong> — give it a recognizable name so you can pick it when creating a poker.
+            </li>
+            <li>
+              <strong>Define sizes</strong> — add size names (e.g. S, M, L) that represent relative task magnitude.
+            </li>
+            <li>
+              <strong>Define dimensions</strong> — add dimensions (e.g. uncertainty, complexity) and assign a value to each size for every dimension.
+            </li>
+            <li>
+              <strong>Map points</strong> — create ranges of total values and assign the story points each range maps to.
+            </li>
+            <li>
+              <strong>Check the preview</strong> — use the live preview and points calculation preview to verify the voting interface and point outcomes.
+            </li>
+            <li>
+              <strong>Save</strong> — save the configuration and select it when creating a new poker.
+            </li>
+          </ol>
         </div>
       </div>
     </div>

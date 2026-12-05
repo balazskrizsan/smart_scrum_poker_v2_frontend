@@ -18,14 +18,16 @@ import {ISubscriptionListener} from "../interfaces/i-subscription-listener";
 import {IConfigListResponse}   from "../interfaces/i-config-list-response";
 import {IStoryPointConfig}     from "../interfaces/i-story-point-config";
 import {CommonModule}          from "@angular/common";
+import {RouterModule}          from "@angular/router";
 import {LoggingService}        from "../../../services/logging.service";
 import {LoggingGroup}          from "../../../services/enums/logging-group";
+import {UrlService}            from "../../commons/services/url-service";
 
 @Component(
   {
       templateUrl: '../views/create-edit.html',
       standalone:  true,
-      imports:     [CommonModule, ReactiveFormsModule],
+      imports:     [CommonModule, ReactiveFormsModule, RouterModule],
       styleUrls:   [],
       providers:   [Forms, RouterNavigateService],
   }
@@ -38,6 +40,7 @@ export class CreateActionComponent implements OnDestroy, OnInit
     private createPokerListener: ISubscriptionListener<IStartResponse>;
     private configListListener: ISubscriptionListener<IConfigListResponse>;
     protected storyPointConfigs: IStoryPointConfig[] = [];
+    protected urlService = UrlService;
     private hasSubmit = false;
 
     public constructor(

@@ -1,8 +1,10 @@
 import {Injectable} from '@angular/core';
 import {
+  AbstractControl,
   FormArray,
   FormControl,
   FormGroup,
+  ValidationErrors,
   Validators
 } from '@angular/forms';
 import {IPoker}                             from './interfaces/i-poker';
@@ -90,7 +92,7 @@ export class Forms {
       sizesConfig: this.ConfigFields.sizesConfig,
       dimensionsConfig: this.ConfigFields.dimensionsConfig,
       pointsMapping: this.ConfigFields.pointsMapping,
-    });
+    }, {validators: allConfigsRequiredValidator});
   }
 
   getSizesConfigField(): FormArray {
@@ -108,4 +110,17 @@ export class Forms {
   getSizeValuesField(dimensionIndex: number, form: FormGroup): FormArray {
     return (form.get('dimensionsConfig') as FormArray).at(dimensionIndex).get('sizeValues') as FormArray;
   }
+}
+
+function allConfigsRequiredValidator(control: AbstractControl): ValidationErrors | null {
+  const sizesConfig = control.get('sizesConfig') as FormArray;
+  const dimensionsConfig = control.get('dimensionsConfig') as FormArray;
+  const pointsMapping = control.get('pointsMapping') as FormArray;
+
+  const allFilled =
+    (sizesConfig?.length ?? 0) > 0 &&
+    (dimensionsConfig?.length ?? 0) > 0 &&
+    (pointsMapping?.length ?? 0) > 0;
+
+  return allFilled ? null : {allConfigsRequired: true};
 }

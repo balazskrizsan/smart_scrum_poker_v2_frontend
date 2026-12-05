@@ -21,6 +21,11 @@ export class UrlService
         return "/poker/my-pokers";
     }
 
+    public static getPokerConfig(): string
+    {
+        return "/poker/config";
+    }
+
     public static getPokerDisplay(pokerId: string): string
     {
         return "/poker/display/" + pokerId;
