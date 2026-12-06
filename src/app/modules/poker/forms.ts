@@ -66,9 +66,8 @@ export class Forms {
 
   newDimensionConfig(sizeConfig: any[]): FormGroup {
     const sizeValues = new FormArray([]);
-    for (const size of sizeConfig) {
+    for (let i = 0; i < sizeConfig.length; i++) {
       sizeValues.push(new FormGroup({
-        name: new FormControl(size.name),
         value: new FormControl(1, [Validators.required, Validators.min(1)]),
       }));
     }

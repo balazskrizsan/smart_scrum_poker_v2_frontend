@@ -126,14 +126,10 @@ export class ConfigActionComponent implements OnDestroy, OnInit
             const group = this.forms.newDimensionConfig(sizes);
             group.get('name').setValue(dimension.name);
             const sizeValues = group.get('sizeValues') as FormArray;
-            for (let i = 0; i < sizeValues.length; i++)
+            for (let i = 0; i < sizeValues.length && i < dimension.sizeValues.length; i++)
             {
                 const sizeValueGroup = sizeValues.at(i) as FormGroup;
-                const match = dimension.sizeValues.find(sv => sv.name === sizeValueGroup.get('name').value);
-                if (match)
-                {
-                    sizeValueGroup.get('value').setValue(match.value);
-                }
+                sizeValueGroup.get('value').setValue(dimension.sizeValues[i].value);
             }
             this.dimensionsConfig.push(group);
         }
@@ -182,14 +178,13 @@ export class ConfigActionComponent implements OnDestroy, OnInit
         return dimension?.get('name')?.value || 'Dimension ' + (dimensionIndex + 1);
     }
 
-    getSizeValueName(dimensionIndex: number, sizeValueIndex: number): string
+    getSizeValueName(sizeValueIndex: number): string
     {
-        const sizeValues = this.getSizeValuesField(dimensionIndex);
-        if (!sizeValues || sizeValueIndex >= sizeValues.length) {
+        if (!this.sizesConfig || sizeValueIndex >= this.sizesConfig.length) {
             return 'Size ' + (sizeValueIndex + 1);
         }
-        const sizeValue = (sizeValues.at(sizeValueIndex) as FormGroup);
-        return sizeValue?.get('name')?.value || 'Size ' + (sizeValueIndex + 1);
+        const size = (this.sizesConfig.at(sizeValueIndex) as FormGroup);
+        return size?.get('name')?.value || 'Size ' + (sizeValueIndex + 1);
     }
 
     calculatePointsForCombination(combination: number[]): number
@@ -248,9 +243,9 @@ export class ConfigActionComponent implements OnDestroy, OnInit
             }
 
             const dimensionSizeValues = dimensions[index].sizeValues;
-            for (const sizeValue of dimensionSizeValues) {
-                currentNames.push(sizeValue.name);
-                currentValues.push(sizeValue.value);
+            for (let svIndex = 0; svIndex < dimensionSizeValues.length; svIndex++) {
+                currentNames.push(sizes[svIndex]?.name);
+                currentValues.push(dimensionSizeValues[svIndex].value);
                 generate(currentNames, currentValues, index + 1);
                 currentNames.pop();
                 currentValues.pop();
@@ -326,19 +321,18 @@ export class ConfigActionComponent implements OnDestroy, OnInit
 
     updateDimensionsSizeValues()
     {
-        const sizeConfig = this.sizesConfig.getRawValue();
+        const sizeCount = this.sizesConfig.length;
         for (let i = 0; i < this.dimensionsConfig.length; i++) {
             const dimension = (this.dimensionsConfig.at(i) as FormGroup);
             const sizeValues = dimension.get('sizeValues') as FormArray;
             const currentValues = sizeValues.getRawValue();
 
             sizeValues.clear();
-            for (const size of sizeConfig) {
-                // Preserve existing value if size name matches
-                const existing = currentValues.find((cv: any) => cv.name === size.name);
+            for (let svIndex = 0; svIndex < sizeCount; svIndex++) {
+                // Preserve existing value by position; size names live only in sizesConfig
+                const existing = currentValues[svIndex];
                 const value = existing ? existing.value : 1;
                 sizeValues.push(new FormGroup({
-                    name: new FormControl(size.name),
                     value: new FormControl(value, [Validators.required, Validators.min(1)]),
                 }));
             }
@@ -421,8 +415,8 @@ export class ConfigActionComponent implements OnDestroy, OnInit
                 })),
                 dimensionsConfig: formValue.dimensionsConfig.map((dimension: any) => ({
                     name: dimension.name,
-                    sizeValues: dimension.sizeValues.map((sv: any) => ({
-                        name: sv.name,
+                    sizeValues: dimension.sizeValues.map((sv: any, svIndex: number) => ({
+                        name: formValue.sizesConfig[svIndex]?.name,
                         value: sv.value
                     }))
                 })),
