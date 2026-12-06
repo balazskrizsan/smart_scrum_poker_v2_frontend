@@ -410,14 +410,7 @@ export class ConfigActionComponent implements OnDestroy, OnInit
         this.hasSubmit = true;
         if (this.form.valid)
         {
-            if (this.isEditMode)
-            {
-                // @todo: wire update endpoint when it is implemented on the backend
-                this.log.info("Config update endpoint is not implemented yet, skipping publish");
-                return;
-            }
-
-            this.log.info("Create poker config", this.form.getRawValue());
+            this.log.info(this.isEditMode ? "Update poker config" : "Create poker config", this.form.getRawValue());
 
             const formValue = this.form.getRawValue();
 
@@ -439,10 +432,20 @@ export class ConfigActionComponent implements OnDestroy, OnInit
                 }))
             };
 
-            this.rxStompService.publish(
-              SocketDestination.SEND_POKER_CONFIG_CREATE,
-              configData
-            );
+            if (this.isEditMode)
+            {
+                this.rxStompService.publish(
+                  SocketDestination.SEND_POKER_CONFIG_UPDATE,
+                  {configId: this.configId, ...configData}
+                );
+            }
+            else
+            {
+                this.rxStompService.publish(
+                  SocketDestination.SEND_POKER_CONFIG_CREATE,
+                  configData
+                );
+            }
         }
     }
 }

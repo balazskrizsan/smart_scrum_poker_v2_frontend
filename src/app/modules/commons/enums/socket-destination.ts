@@ -50,4 +50,7 @@ export enum SocketDestination
 
     SEND_POKER_CONFIG_GET = '/app/poker/config/get',
     RECEIVE_POKER_CONFIG_GET = '/app/poker/config/get',
+
+    SEND_POKER_CONFIG_UPDATE = '/app/poker/config/update',
+    RECEIVE_POKER_CONFIG_UPDATE = '/app/poker/config/update',
 }
