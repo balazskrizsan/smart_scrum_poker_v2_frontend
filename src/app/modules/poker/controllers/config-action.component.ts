@@ -24,12 +24,8 @@ import {takeUntil}             from 'rxjs/operators';
 import {ActivatedRoute}        from "@angular/router";
 import {ISubscriptionListener} from "../interfaces/i-subscription-listener";
 import {IConfigGetResponse}    from "../interfaces/i-config-get-response";
-import {
-    IDimensionConfig,
-    IPointsMapping,
-    ISizeConfig,
-    IStoryPointConfig
-}                              from "../interfaces/i-story-point-config";
+import {IStoryPointConfig}     from "../interfaces/i-story-point-config";
+import {parseStoryPointConfig} from "../service/story-point-config-parser";
 
 @Component(
   {
@@ -106,14 +102,12 @@ export class ConfigActionComponent implements OnDestroy, OnInit
 
     private populateForm(config: IStoryPointConfig): void
     {
-        const sizes = JSON.parse(config.sizesConfig) as ISizeConfig[];
-        const dimensions = JSON.parse(config.dimensionsConfig) as IDimensionConfig[];
-        const mappings = JSON.parse(config.pointsMapping) as IPointsMapping[];
+        const parsed = parseStoryPointConfig(config);
 
-        this.form.get('name').setValue(config.name);
+        this.form.get('name').setValue(parsed.name);
 
         this.sizesConfig.clear();
-        for (const size of sizes)
+        for (const size of parsed.sizesConfig)
         {
             const group = this.forms.newSizeConfig();
             group.get('name').setValue(size.name);
@@ -121,9 +115,9 @@ export class ConfigActionComponent implements OnDestroy, OnInit
         }
 
         this.dimensionsConfig.clear();
-        for (const dimension of dimensions)
+        for (const dimension of parsed.dimensionsConfig)
         {
-            const group = this.forms.newDimensionConfig(sizes);
+            const group = this.forms.newDimensionConfig(parsed.sizesConfig);
             group.get('name').setValue(dimension.name);
             const sizeValues = group.get('sizeValues') as FormArray;
             for (let i = 0; i < sizeValues.length && i < dimension.sizeValues.length; i++)
@@ -135,7 +129,7 @@ export class ConfigActionComponent implements OnDestroy, OnInit
         }
 
         this.pointsMapping.clear();
-        for (const mapping of mappings)
+        for (const mapping of parsed.pointsMapping)
         {
             const group = this.forms.newPointsMapping();
             group.get('totalRangeMin').setValue(mapping.totalRange[0]);

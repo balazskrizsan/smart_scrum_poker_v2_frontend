@@ -14,7 +14,6 @@ import {
     KeyValue
 }                          from "@angular/common";
 import {IdsUserService}    from "../../../services/ids-user-service";
-import {IStoryPointConfig} from "../interfaces/i-story-point-config";
 
 @Component({
     selector:    'app-voter-table',
@@ -51,19 +50,16 @@ export class VoterTableComponent implements OnInit, OnChanges
 
     private initializeVotes(): void
     {
-        if (this.state.storyPointConfig?.dimensionsConfig && Array.isArray(this.state.storyPointConfig.dimensionsConfig))
+        this.state.storyPointConfig?.dimensionsConfig?.forEach(dimension =>
         {
-            this.state.storyPointConfig.dimensionsConfig.forEach(dimension =>
-            {
-                const dimensionName = dimension.name.toLowerCase();
-                this.votes[dimensionName] = 0;
-            });
-        }
+            const dimensionName = dimension.name.toLowerCase();
+            this.votes[dimensionName] = 0;
+        });
     }
 
     protected get voteTypeIdMap(): Record<number, string>
     {
-        if (!this.state.storyPointConfig?.dimensionsConfig || !Array.isArray(this.state.storyPointConfig.dimensionsConfig))
+        if (!this.state.storyPointConfig?.dimensionsConfig)
         {
             return {};
         }
@@ -79,7 +75,7 @@ export class VoterTableComponent implements OnInit, OnChanges
 
     protected get voteConfig(): Array<Record<string, Record<string, number>>>
     {
-        if (!this.state.storyPointConfig?.dimensionsConfig || !Array.isArray(this.state.storyPointConfig.dimensionsConfig))
+        if (!this.state.storyPointConfig?.dimensionsConfig)
         {
             return [];
         }
@@ -87,13 +83,10 @@ export class VoterTableComponent implements OnInit, OnChanges
         return this.state.storyPointConfig.dimensionsConfig.map((dimension, index) =>
         {
             const sizeValues: Record<string, number> = {};
-            if (Array.isArray(dimension.sizeValues))
+            dimension.sizeValues.forEach(sizeValue =>
             {
-                dimension.sizeValues.forEach(sizeValue =>
-                {
-                    sizeValues[sizeValue.name] = sizeValue.value;
-                });
-            }
+                sizeValues[sizeValue.name] = sizeValue.value;
+            });
 
             return {[index.toString()]: sizeValues};
         });
@@ -119,7 +112,7 @@ export class VoterTableComponent implements OnInit, OnChanges
 
     protected isVoteSendable(): boolean
     {
-        if (!this.state.storyPointConfig?.dimensionsConfig || !Array.isArray(this.state.storyPointConfig.dimensionsConfig))
+        if (!this.state.storyPointConfig?.dimensionsConfig)
         {
             return false;
         }
@@ -132,7 +125,7 @@ export class VoterTableComponent implements OnInit, OnChanges
     {
         const dimensionValues: Record<string, string> = {};
 
-        if (this.state.storyPointConfig?.dimensionsConfig && Array.isArray(this.state.storyPointConfig.dimensionsConfig))
+        if (this.state.storyPointConfig?.dimensionsConfig)
         {
             this.state.storyPointConfig.dimensionsConfig.forEach(dimension =>
             {
@@ -140,13 +133,10 @@ export class VoterTableComponent implements OnInit, OnChanges
                 const selectedValue = this.votes[dimensionName];
 
                 // Find the size name for the selected value
-                if (Array.isArray(dimension.sizeValues))
+                const sizeValue = dimension.sizeValues.find(sv => sv.value === selectedValue);
+                if (sizeValue)
                 {
-                    const sizeValue = dimension.sizeValues.find(sv => sv.value === selectedValue);
-                    if (sizeValue)
-                    {
-                        dimensionValues[dimensionName] = sizeValue.name;
-                    }
+                    dimensionValues[dimensionName] = sizeValue.name;
                 }
             });
         }

@@ -10,6 +10,17 @@ export interface IStoryPointConfig
     createdBy: string;
 }
 
+export interface IStoryPointConfigParsed
+{
+    id: number;
+    name: string;
+    sizesConfig: Array<ISizeConfig>;
+    dimensionsConfig: Array<IDimensionConfig>;
+    pointsMapping: Array<IPointsMapping>;
+    createdAt: string;
+    createdBy: string;
+}
+
 export interface ISizeConfig
 {
     name: string;
