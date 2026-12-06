@@ -41,7 +41,7 @@ export class MyConfigsActionComponent implements OnDestroy, OnInit
     )
     {
         this.configListListener = this.rxStompService
-          .getSubscription<IConfigListResponse>('/user/queue/reply', SocketDestination.RECEIVE_POKER_CONFIG_LIST);
+          .getSubscription<IConfigListResponse>('/user/queue/reply', SocketDestination.RECEIVE_POKER_CONFIG_LIST_OWN);
         this.configListListener.$subscription = this.configListListener.observable.subscribe(
           (body) =>
           {
@@ -60,7 +60,7 @@ export class MyConfigsActionComponent implements OnDestroy, OnInit
           }
         );
 
-        this.rxStompService.publish(SocketDestination.SEND_POKER_CONFIG_LIST, {});
+        this.rxStompService.publish(SocketDestination.SEND_POKER_CONFIG_LIST_OWN, {});
     }
 
     ngOnInit(): void
