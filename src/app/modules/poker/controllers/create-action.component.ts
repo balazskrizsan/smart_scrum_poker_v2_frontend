@@ -1,4 +1,5 @@
 import {
+    ChangeDetectorRef,
     Component,
     OnDestroy,
     OnInit
@@ -22,6 +23,8 @@ import {RouterModule}          from "@angular/router";
 import {LoggingService}        from "../../../services/logging.service";
 import {LoggingGroup}          from "../../../services/enums/logging-group";
 import {UrlService}            from "../../commons/services/url-service";
+import {ActivatedRoute}        from "@angular/router";
+import {IJiraTicketNamesResponse} from "../interfaces/i-jira-ticket-names-response";
 
 @Component(
   {
@@ -42,12 +45,17 @@ export class CreateActionComponent implements OnDestroy, OnInit
     protected storyPointConfigs: IStoryPointConfig[] = [];
     protected urlService = UrlService;
     private hasSubmit = false;
+    protected jiraImportLoading = false;
+    private jiraTicketNamesListener: ISubscriptionListener<IJiraTicketNamesResponse> | null = null;
+    private isJiraImport = false;
 
     public constructor(
       protected forms: Forms,
       private rxStompService: RxStompService,
       private routerNavigateService: RouterNavigateService,
-      private titleService: Title
+      private titleService: Title,
+      private activatedRoute: ActivatedRoute,
+      private changeDetectorRef: ChangeDetectorRef
     )
     {
         this.form = this.forms.createCruForm();
@@ -66,19 +74,64 @@ export class CreateActionComponent implements OnDestroy, OnInit
         );
 
         this.rxStompService.publish(SocketDestination.SEND_POKER_CONFIG_LIST, {});
+
+        const cloudId  = this.activatedRoute.snapshot.queryParamMap.get('cloudId');
+        const boardId  = this.activatedRoute.snapshot.queryParamMap.get('boardId');
+        const sprintId = this.activatedRoute.snapshot.queryParamMap.get('sprintId');
+
+        if (cloudId && boardId)
+        {
+            this.isJiraImport      = true;
+            this.jiraImportLoading = true;
+
+            this.jiraTicketNamesListener = this.rxStompService
+              .getSubscription<IJiraTicketNamesResponse>('/user/queue/reply', SocketDestination.RECEIVE_POKER_JIRA_TICKET_NAMES);
+            this.jiraTicketNamesListener.$subscription = this.jiraTicketNamesListener.observable.subscribe(
+              (body) => this.fillTicketNamesFromJira(body.data.ticketNames)
+            );
+
+            this.log.info("Importing ticket names from Jira", {cloudId, boardId, sprintId});
+            this.rxStompService.publish(
+              SocketDestination.SEND_POKER_JIRA_TICKET_NAMES,
+              {cloudId, boardId, sprintId}
+            );
+        }
     }
 
     ngOnInit(): void
     {
         this.titleService.setTitle(this.pageTitle);
         // @todo: redirect if not logged in
-        this.addTicketNameField();
+        if (!this.isJiraImport)
+        {
+            this.addTicketNameField();
+        }
     }
 
     ngOnDestroy(): void
     {
         this.rxStompService.unsubscribe(this.createPokerListener);
         this.rxStompService.unsubscribe(this.configListListener);
+        if (this.jiraTicketNamesListener)
+        {
+            this.rxStompService.unsubscribe(this.jiraTicketNamesListener);
+        }
+    }
+
+    private fillTicketNamesFromJira(ticketNames: string[]): void
+    {
+        this.jiraImportLoading = false;
+
+        this.ticketNames.clear();
+        ticketNames.forEach(ticketName =>
+        {
+            const field = this.forms.newTicketName();
+            field.patchValue({name: ticketName});
+            this.ticketNames.push(field);
+        });
+
+        // socket callbacks run outside Angular's change detection: force a render pass
+        this.changeDetectorRef.detectChanges();
     }
 
     get ticketNames(): FormArray

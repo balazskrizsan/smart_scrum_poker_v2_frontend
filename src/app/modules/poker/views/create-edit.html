@@ -5,6 +5,11 @@
       <div class="ui-block">
         <div class="ui-block-title">
           <h3 class="title">Create a poker</h3>
+          @if (jiraImportLoading) {
+            <span class="badge badge-info jira-import-loading">
+              Loading ticket names from Jira&hellip;
+            </span>
+          }
         </div>
         <div class="ui-block-content">
 

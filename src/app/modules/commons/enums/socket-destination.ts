@@ -56,4 +56,7 @@ export enum SocketDestination
 
     SEND_POKER_CONFIG_UPDATE = '/app/poker/config/update',
     RECEIVE_POKER_CONFIG_UPDATE = '/app/poker/config/update',
+
+    SEND_POKER_JIRA_TICKET_NAMES = '/app/poker/jira.ticket.names',
+    RECEIVE_POKER_JIRA_TICKET_NAMES = '/app/poker/jira.ticket.names',
 }
